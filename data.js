@@ -83,9 +83,6 @@ window.BBYSONG_GUIDE = {
         },
         "ombre": {
           "amount": 23
-        },
-        "eyeliner": {
-          "amount": 15
         }
       },
       "extras": [
