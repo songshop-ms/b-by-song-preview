@@ -86,9 +86,6 @@ window.BBYSONG_GUIDE = {
         },
         "combo": {
           "amount": 20
-        },
-        "ombre": {
-          "amount": 23
         }
       },
       "extras": [
@@ -97,8 +94,12 @@ window.BBYSONG_GUIDE = {
           "amount": 4
         },
         {
-          "name": "눈썹 잔흔제거",
+          "name": "눈썹 잔흔제거 1회",
           "amount": 8
+        },
+        {
+          "name": "눈썹 잔흔제거 2회",
+          "amount": 15
         }
       ],
       "scalp": {
@@ -151,8 +152,12 @@ window.BBYSONG_GUIDE = {
           "amount": 4
         },
         {
-          "name": "눈썹 잔흔제거",
+          "name": "눈썹 잔흔제거 1회",
           "amount": 8
+        },
+        {
+          "name": "눈썹 잔흔제거 2회",
+          "amount": 15
         }
       ],
       "lip": {
