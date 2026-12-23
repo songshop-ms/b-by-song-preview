@@ -392,13 +392,13 @@ section {
 
 .zoom img {
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 4 / 5;
   object-fit: cover;
   display: block;
 }
 
 .zoom::after {
-  content: "임시 사진 · 확대";
+  content: "확대";
   position: absolute;
   right: 8px;
   bottom: 8px;
@@ -671,3 +671,19 @@ footer {
   visibility: visible;
   transform: translateX(-50%) translateY(0);
 }
+
+.media-video {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  display: block;
+  border-radius: 6px;
+  margin-bottom: 14px;
+  background: var(--soft);
+}
+.plain-list { list-style: none; margin: 0; padding: 0; }
+.plain-list li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--soft); }
+.plain-list li:last-child { border-bottom: 0; }
+.plain-list b { white-space: nowrap; font-weight: 700; }
+.bar button.is-ig { background: var(--ink); color: #fff; }
+body { word-break: keep-all; }

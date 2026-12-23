@@ -49,7 +49,7 @@
     const a = getArtist();
     const browChips = [
       { id: 'all', label: '전체' },
-      ...DATA.techniques.map((t) => ({ id: t.id, label: t.name }))
+      ...DATA.techniques.filter((t) => a.prices[t.id]).map((t) => ({ id: t.id, label: t.name }))
     ]
       .map(
         (c) => `
@@ -85,167 +85,133 @@
     document.getElementById('tech-chips').innerHTML = browChips + extraChips;
   }
 
-  // 4. 메인 콘텐츠(눈썹 4종 + 대표원장 크로스링크 또는 부원장 두피 / 실장 입술)
+  // 4. 메인 콘텐츠
+  function mediaHtml(a, t) {
+    const m = a.media && a.media[t.id];
+    if (!m) return '';
+    if (m.video) {
+      return `<video class="media-video" src="${m.video}" poster="${m.poster}" autoplay muted loop playsinline preload="metadata" onclick="this.paused ? this.play() : this.pause()" aria-label="${t.name} 시술 영상"></video>`;
+    }
+    return `<button type="button" class="zoom" data-zoom="${m.image}" data-name="${a.role} ${a.name} · ${t.name}" data-desc="${t.short}" onclick="openLightbox(this)" aria-label="${t.name} 시술 사진 크게 보기"><img src="${m.image}" alt="${t.name} 시술 사진" loading="lazy" /></button>`;
+  }
+
+  function rowsHtml(items) {
+    return `<div class="card"><ul class="plain-list">${items
+      .map((i) => `<li><span>${i.name}</span><b>${i.amount}만원</b></li>`)
+      .join('')}</ul></div>`;
+  }
+
+  function head(n, title, tag, id) {
+    return `<div class="sec-h"><span class="n">${n}</span><h2>${title}</h2><span class="sub-tag">${tag}</span></div>`;
+  }
+
   function renderContent() {
     const a = getArtist();
-    const visibleTechs =
-      activeTechFilter === 'all'
-        ? DATA.techniques
-        : DATA.techniques.filter((t) => t.id === activeTechFilter);
+    const visibleTechs = DATA.techniques.filter(
+      (t) => a.prices[t.id] && (activeTechFilter === 'all' || activeTechFilter === t.id)
+    );
 
     const browCardsHtml = visibleTechs
       .map((t) => {
         const p = a.prices[t.id];
         return `
-        <article class="card ${p.featured ? 'hi' : ''}" id="tech-${t.id}">
-          <button
-            type="button"
-            class="zoom"
-            data-zoom="${t.image}"
-            data-name="${a.role} ${a.name} · ${t.name}"
-            data-desc="${t.short}"
-            onclick="openLightbox(this)"
-            aria-label="${t.name} 시술 예시 크게 보기"
-          >
-            <img src="${t.image}" alt="${t.name} 시술 예시 (임시)" loading="lazy" />
-          </button>
-
+        <article class="card ${t.id === 'hairstroke' ? 'hi' : ''}" id="tech-${t.id}">
+          ${mediaHtml(a, t)}
           <div class="ptag">${t.tag}</div>
           <div class="prow">
             <div class="pname">${t.name}</div>
-            <div class="pamt">${p.amount}<span class="w">${p.unit}</span></div>
+            <div class="pamt">${p.amount}<span class="w">만원</span></div>
           </div>
-          <p class="pdesc">${t.desc}</p>
-          <div class="pskin">추천: ${t.skin}</div>
-
-          <div class="spec">
-            <span>리터치 <b>${p.retouch}</b></span>
-            <span>유지 <b>${p.keep}</b></span>
-            <span>소요 <b>${p.time}</b></span>
-          </div>
-        </article>
-      `;
+          ${t.desc ? `<p class="pdesc">${t.desc}</p>` : ''}
+          ${t.skin ? `<div class="pskin">추천: ${t.skin}</div>` : ''}
+          <div class="spec"><span>리터치 <b>두 달 이내 1회 무료</b></span></div>
+        </article>`;
       })
       .join('');
 
+    const photo =
+      a.photo && activeTechFilter === 'all'
+        ? `<div class="card"><button type="button" class="zoom" style="margin:0" data-zoom="${a.photo}" data-name="${a.role} ${a.name}" data-desc="시술 사진" onclick="openLightbox(this)" aria-label="시술 사진 크게 보기"><img src="${a.photo}" alt="${a.role} ${a.name} 시술 사진" loading="lazy" /></button></div>`
+        : '';
+
     let html = `
       <section id="sec-brow">
-        <div class="sec-h">
-          <span class="n">1</span>
-          <h2>눈썹문신</h2>
-          <span class="sub-tag">${a.role} ${a.name} 기준 (임시)</span>
-        </div>
+        ${head(1, '눈썹 · 아이라인', `${a.role} ${a.name}`)}
         ${browCardsHtml}
-        <div class="note">
-          모든 눈썹 시술에는 <b>1:1 얼굴 골격 맞춤 디자인</b>과 <b>1회 리터치</b>가 포함됩니다.<br />
-          피부 타입과 잔흔 유무에 따라 당일 상담 후 가장 적합한 기법으로 변경하실 수 있습니다.
-        </div>
-      </section>
-    `;
+        ${photo}
+      </section>`;
 
-    // 대표원장 탭: 두피문신(→부원장) · 입술(→실장) 자동 이동 섹션
+    if (a.extras) {
+      html += `<section>${head(2, '속눈썹펌 · 잔흔제거', `${a.role} ${a.name}`)}${rowsHtml(a.extras)}</section>`;
+    }
+
     if (a.crossLinks) {
       html += `
         <section id="sec-other-services">
-          <div class="sec-h">
-            <span class="n">2</span>
-            <h2>두피문신 · 입술 문신</h2>
-            <span class="sub-tag">전담 아티스트 바로 이동</span>
-          </div>
+          ${head(2, '두피문신 · 입술 문신', '전담 아티스트 바로 이동')}
           <div class="route-grid">
             ${a.crossLinks
               .map(
                 (link) => `
-              <button
-                type="button"
-                class="route-card"
-                onclick="routeToSpecialist('${link.targetArtistId}', '${link.targetSectionId}', '${link.targetArtistLabel}', '${link.title}')"
-              >
+              <button type="button" class="route-card"
+                onclick="routeToSpecialist('${link.targetArtistId}', '${link.targetSectionId}', '${link.targetArtistLabel}', '${link.title}')">
                 <div>
                   <span class="route-card_badge">${link.targetArtistLabel} 전담</span>
                   <div class="route-card_title">${link.title}</div>
                   <div class="route-card_desc">${link.desc}</div>
                 </div>
-                <div class="route-card_go">
-                  <span>탭으로 이동</span>
-                  <span>→</span>
-                </div>
-              </button>
-            `
+                <div class="route-card_go"><span>탭으로 이동</span><span>→</span></div>
+              </button>`
               )
               .join('')}
           </div>
-        </section>
-      `;
+        </section>`;
     }
 
-    // 부원장 탭: 두피문신(SMP) 전담 섹션
-    if (a.specialSection === 'scalp' && a.scalp) {
+    if (a.specialSection === 'scalp') {
       html += `
         <section id="sec-scalp">
-          <div class="sec-h">
-            <span class="n">2</span>
-            <h2>${a.scalp.title}</h2>
-            <span class="sub-tag">${a.scalp.subtitle}</span>
-          </div>
+          ${head(3, a.scalp.title, a.scalp.subtitle)}
           ${a.scalp.items
             .map(
               (item) => `
             <div class="card" data-flash-target="sec-scalp">
               <div class="prow" style="align-items:center;">
                 <div class="pname" style="font-size:1.08rem;">${item.name}</div>
-                ${
-                  item.amount
-                    ? `<div class="pamt" style="font-size:1.5rem;">${item.amount}<span class="w">${item.unit}</span></div>`
-                    : `<div class="pamt-text">${item.amountText}</div>`
-                }
+                ${item.amount
+                  ? `<div class="pamt" style="font-size:1.5rem;">${item.amount}<span class="w">${item.unit}</span></div>`
+                  : `<div class="pamt-text">${item.amountText}</div>`}
               </div>
               ${item.desc ? `<p class="pdesc">${item.desc}</p>` : ''}
-              ${item.specs ? `<div class="spec">${item.specs.map((s) => `<span>${s}</span>`).join('')}</div>` : ''}
-            </div>
-          `
+              ${item.specs ? `<div class="spec">${item.specs.map((x) => `<span>${x}</span>`).join('')}</div>` : ''}
+            </div>`
             )
             .join('')}
           <div class="note">${a.scalp.note}</div>
-        </section>
-      `;
+        </section>`;
     }
 
-    // 실장 탭: 입술 문신(LIP) 전담 섹션
-    if (a.specialSection === 'lip' && a.lip) {
+    if (a.specialSection === 'lip') {
       html += `
         <section id="sec-lip">
-          <div class="sec-h">
-            <span class="n">2</span>
-            <h2>${a.lip.title}</h2>
-            <span class="sub-tag">${a.lip.subtitle}</span>
-          </div>
-          ${a.lip.items
-            .map(
-              (item) => `
-            <div class="card hi" data-flash-target="sec-lip">
-              <div class="ptag">LIP TATTOO · 립타투</div>
-              <div class="prow" style="align-items:center;">
-                <div class="pname" style="font-size:1.12rem;">${item.name}</div>
-                <div class="pamt" style="font-size:1.6rem;">${item.amount}<span class="w">${item.unit}</span></div>
-              </div>
-              <p class="pdesc">${item.desc}</p>
-              <div class="spec">${item.specs.map((s) => `<span>${s}</span>`).join('')}</div>
-            </div>
-          `
-            )
-            .join('')}
+          ${head(3, a.lip.title, a.lip.subtitle)}
+          ${rowsHtml(a.lip.items)}
           <div class="note">${a.lip.note}</div>
-        </section>
-      `;
+        </section>`;
     }
 
     document.getElementById('guide-content').innerHTML = html;
+    document.querySelectorAll('#guide-content video').forEach((v) => {
+      v.muted = true;
+      v.play().catch(() => {});
+    });
   }
 
   function updateBottomCta() {
     const a = getArtist();
-    document.getElementById('kakao-cta-btn').textContent = `${a.role} ${a.name} · 카카오톡으로 날짜 문의하기`;
+    const btn = document.getElementById('kakao-cta-btn');
+    btn.classList.toggle('is-ig', !DATA.kakaoUrl);
+    btn.textContent = `${a.role} ${a.name} · ${DATA.kakaoUrl ? '카카오톡' : '인스타그램'}으로 날짜 문의하기`;
   }
 
   function renderAll() {
@@ -314,8 +280,7 @@
 
   // 카카오 상담 버튼
   window.openKakaoConsult = function () {
-    const a = getArtist();
-    showToast(`카카오 채널 연결 예시: [${a.role} ${a.name}] 예약 문의`);
+    window.open(DATA.kakaoUrl || DATA.instaUrl, '_blank', 'noopener');
   };
 
   // 라이트박스 (guide.html 동일)
@@ -355,3 +320,4 @@
 
   renderAll();
 })();
+
