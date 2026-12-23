@@ -62,6 +62,9 @@ window.BBYSONG_GUIDE = {
         },
         "combo": {
           "image": "images/combo.jpg"
+        },
+        "eyeliner": {
+          "image": "images/eyeliner.jpg"
         }
       }
     },
@@ -75,6 +78,9 @@ window.BBYSONG_GUIDE = {
       "summary": "비바이송 부원장 · 눈썹문신 & 두피문신(SMP) 전담",
       "specialSection": "scalp",
       "prices": {
+        "hairstroke": {
+          "amount": 45
+        },
         "embo": {
           "amount": 18
         },
