@@ -3,7 +3,6 @@
 (function () {
   const DATA = window.BBYSONG_GUIDE;
   let activeArtistId = 'jiyeon'; // 기본: 대표원장 송지연
-  let activeTechFilter = 'all';  // 'all' | 'embo' | 'combo' | 'ombre' | 'hairstroke'
 
   function getArtist(id = activeArtistId) {
     return DATA.artists.find((a) => a.id === id) || DATA.artists[0];
@@ -44,47 +43,6 @@
     `;
   }
 
-  // 3. 프로필 하단 시술 기법 칩 (엠보/콤보/옴브레/헤어스트록 + 대표원장 탭의 두피/입술 자동이동 칩)
-  function renderTechChips() {
-    const a = getArtist();
-    const browChips = [
-      { id: 'all', label: '전체' },
-      ...DATA.techniques.filter((t) => a.prices[t.id]).map((t) => ({ id: t.id, label: t.name }))
-    ]
-      .map(
-        (c) => `
-      <button
-        type="button"
-        class="tech-chip ${activeTechFilter === c.id ? 'is-active' : ''}"
-        onclick="selectTechFilter('${c.id}')"
-      >${c.label}</button>
-    `
-      )
-      .join('');
-
-    let extraChips = '';
-    if (a.crossLinks) {
-      // 대표원장 탭: 두피문신 → 부원장 탭, 입술 → 실장 탭 자동 이동
-      extraChips = a.crossLinks
-        .map(
-          (link) => `
-        <button
-          type="button"
-          class="tech-chip tech-chip--route"
-          onclick="routeToSpecialist('${link.targetArtistId}', '${link.targetSectionId}', '${link.targetArtistLabel}', '${link.title}')"
-        >${link.id === 'scalp' ? '두피문신' : '입술'} ↗</button>
-      `
-        )
-        .join('');
-    } else if (a.specialSection === 'scalp') {
-      extraChips = `<button type="button" class="tech-chip tech-chip--route" onclick="scrollToEl('sec-scalp')">두피문신 ↓</button>`;
-    } else if (a.specialSection === 'lip') {
-      extraChips = `<button type="button" class="tech-chip tech-chip--route" onclick="scrollToEl('sec-lip')">입술 문신 ↓</button>`;
-    }
-
-    document.getElementById('tech-chips').innerHTML = browChips + extraChips;
-  }
-
   // 4. 메인 콘텐츠
   function mediaHtml(a, t) {
     const m = a.media && a.media[t.id];
@@ -108,7 +66,7 @@
   function renderContent() {
     const a = getArtist();
     const visibleTechs = DATA.techniques.filter(
-      (t) => a.prices[t.id] && (activeTechFilter === 'all' || activeTechFilter === t.id)
+      (t) => a.prices[t.id]
     );
 
     const cardHtml = (t) => {
@@ -215,7 +173,6 @@
   function renderAll() {
     renderArtistTabs();
     renderArtistBanner();
-    renderTechChips();
     renderContent();
     updateBottomCta();
   }
@@ -223,15 +180,7 @@
   // 탭 전환
   window.switchArtist = function (artistId) {
     activeArtistId = artistId;
-    activeTechFilter = 'all';
     renderAll();
-  };
-
-  // 눈썹 기법 필터
-  window.selectTechFilter = function (techId) {
-    activeTechFilter = techId;
-    renderTechChips();
-    renderContent();
   };
 
   // 스크롤 유틸
@@ -255,7 +204,6 @@
   // 대표원장 탭 → 두피(부원장) / 입술(실장) 자동 이동
   window.routeToSpecialist = function (targetArtistId, targetSectionId, artistLabel, serviceTitle) {
     activeArtistId = targetArtistId;
-    activeTechFilter = 'all';
     renderAll();
 
     showToast(`${artistLabel} 탭 · ${serviceTitle} 안내로 이동했습니다`);

@@ -201,42 +201,10 @@ a {
   white-space: nowrap;
 }
 
-/* ── 프로필 하단 시술 기법 빠른 탭 (엠보 · 콤보 · 옴브레 · 헤어스트록 + 크로스 이동) ── */
-.tech-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 18px;
-}
 
-.tech-chip {
-  padding: 7px 12px;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  background: var(--white);
-  border: 1px solid var(--line);
-  color: var(--sub);
-  transition: all 0.18s ease;
-}
 
-.tech-chip.is-active {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--white);
-}
 
-.tech-chip--route {
-  background: var(--soft);
-  border: 1px dashed var(--primary);
-  color: var(--primary-dark);
-}
 
-.tech-chip--route:hover {
-  background: var(--primary);
-  border-style: solid;
-  color: var(--white);
-}
 
 /* ── 섹션 제목 (송샵 가격표 스타일) ── */
 section {
@@ -392,7 +360,7 @@ section {
 
 .zoom img {
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1 / 1;
   object-fit: cover;
   display: block;
 }
@@ -674,7 +642,7 @@ footer {
 
 .media-video {
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1 / 1;
   object-fit: cover;
   display: block;
   border-radius: 6px;
