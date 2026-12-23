@@ -111,8 +111,7 @@
       (t) => a.prices[t.id] && (activeTechFilter === 'all' || activeTechFilter === t.id)
     );
 
-    const browCardsHtml = visibleTechs
-      .map((t) => {
+    const cardHtml = (t) => {
         const p = a.prices[t.id];
         return `
         <article class="card ${t.id === 'hairstroke' ? 'hi' : ''}" id="tech-${t.id}">
@@ -126,29 +125,28 @@
           ${t.skin ? `<div class="pskin">추천: ${t.skin}</div>` : ''}
           <div class="spec"><span>리터치 <b>두 달 이내 1회 무료</b></span></div>
         </article>`;
-      })
-      .join('');
+    };
 
-    const photo =
-      a.photo && activeTechFilter === 'all'
-        ? `<div class="card"><button type="button" class="zoom" style="margin:0" data-zoom="${a.photo}" data-name="${a.role} ${a.name}" data-desc="시술 사진" onclick="openLightbox(this)" aria-label="시술 사진 크게 보기"><img src="${a.photo}" alt="${a.role} ${a.name} 시술 사진" loading="lazy" /></button></div>`
-        : '';
-
-    let html = `
-      <section id="sec-brow">
-        ${head(1, '눈썹 · 아이라인', `${a.role} ${a.name}`)}
-        ${browCardsHtml}
-        ${photo}
-      </section>`;
+    const who = `${a.role} ${a.name}`;
+    const brows = visibleTechs.filter((t) => t.id !== 'eyeliner');
+    const liners = visibleTechs.filter((t) => t.id === 'eyeliner');
+    let n = 0;
+    let html = '';
+    if (brows.length) {
+      html += `<section id="sec-brow">${head(++n, '눈썹', who)}${brows.map(cardHtml).join('')}</section>`;
+    }
+    if (liners.length) {
+      html += `<section id="sec-eyeliner">${head(++n, '아이라인', who)}${liners.map(cardHtml).join('')}</section>`;
+    }
 
     if (a.extras) {
-      html += `<section>${head(2, '속눈썹펌 · 잔흔제거', `${a.role} ${a.name}`)}${rowsHtml(a.extras)}</section>`;
+      html += `<section>${head(++n, '속눈썹펌 · 잔흔제거', `${a.role} ${a.name}`)}${rowsHtml(a.extras)}</section>`;
     }
 
     if (a.crossLinks) {
       html += `
         <section id="sec-other-services">
-          ${head(2, '두피문신 · 입술 문신', '전담 아티스트 바로 이동')}
+          ${head(++n, '두피문신 · 입술 문신', '전담 아티스트 바로 이동')}
           <div class="route-grid">
             ${a.crossLinks
               .map(
@@ -171,7 +169,7 @@
     if (a.specialSection === 'scalp') {
       html += `
         <section id="sec-scalp">
-          ${head(3, a.scalp.title, a.scalp.subtitle)}
+          ${head(++n, a.scalp.title, a.scalp.subtitle)}
           ${a.scalp.items
             .map(
               (item) => `
@@ -194,7 +192,7 @@
     if (a.specialSection === 'lip') {
       html += `
         <section id="sec-lip">
-          ${head(3, a.lip.title, a.lip.subtitle)}
+          ${head(++n, a.lip.title, a.lip.subtitle)}
           ${rowsHtml(a.lip.items)}
           <div class="note">${a.lip.note}</div>
         </section>`;
